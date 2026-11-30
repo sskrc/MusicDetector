@@ -41,7 +41,7 @@ def names_for(artist, title, jp):
           else f"{artist} - {title} (Official Music Video) [dQw4w9WgXcQ]")
     return {
         "Artist - Title": f"{artist} - {title}",
-        "Title / Artist": f"{title} ／ {artist}" if jp else f"{title} / {artist}",
+        "Title / Artist": f"{title} ／ {artist}" if jp else f"{title} ⧸ {artist}",  # yt-dlp writes ⧸
         "YouTube風": yt,
         "曲名だけ": f"01 {title}",
     }
@@ -67,7 +67,7 @@ def correct(m, artist, title):
 
 
 def run_case(name, duration, artist, title, opts, errors):
-    info = LocalInfo(path=f"C:/bench/{name}.mp3", format="mp3", duration=duration, tags={})
+    info = LocalInfo(path=f"C:/{name}.mp3", format="mp3", duration=duration, tags={})
     a = core.identify(info.path, opts, info=info, log=errors.append)
     m = a.best
     rank = next((i for i, c in enumerate(a.ranked) if correct(c, artist, title)), None)

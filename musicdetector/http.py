@@ -35,7 +35,7 @@ def _throttle(host: str, min_interval: float) -> None:
 
 
 def get(url: str, params: Optional[dict] = None, *, min_interval: float = 0.0,
-        retries: int = 2) -> Optional[bytes]:
+        retries: int = 3) -> Optional[bytes]:
     """GET a URL. Returns body bytes, or None on 404. Raises on other errors."""
     if params:
         url = url + ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
@@ -50,7 +50,14 @@ def get(url: str, params: Optional[dict] = None, *, min_interval: float = 0.0,
             if e.code == 404:
                 return None
             if e.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                # rate limited (iTunes ~20 req/min, MusicBrainz 1 req/s): back off
+                try:
+                    wait = float(e.headers.get("Retry-After") or 0)
+                except ValueError:
+                    wait = 0
+                if e.code in (429, 503):
+                    wait = max(wait, 4.0 * 2 ** attempt)  # 4, 8, 16 s
+                time.sleep(min(max(wait, 1.5 * (attempt + 1)), 60))
                 continue
             raise
         except (urllib.error.URLError, TimeoutError):

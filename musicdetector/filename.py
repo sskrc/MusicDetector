@@ -48,6 +48,9 @@ def _tidy(s: str) -> str:
 
 
 def clean(raw: str) -> str:
+    # "/" can't be in a Windows file name: people use "／", and yt-dlp writes "⧸".
+    for slash in ("／", "⧸", "∕"):
+        raw = raw.replace(slash, " / ")
     s = nfkc(raw)
     s = _YTID_RE.sub("", s)
     if " " not in s and "_" in s:
@@ -86,9 +89,9 @@ def parse(raw: str, source: str = "filename", weight: float = 1.0) -> list[Query
         add(m["a"], m["t"], 0.8)
         s = _tidy(m["t"]) if _SPLIT_RE.search(m["t"]) else s
 
+    # A hyphen without spaces is NOT a separator: "Anti-Hero", "Bling-Bang-Bang-Born".
+    # ("Artist-Title" glued names are still found through the title-only guess.)
     parts = [p for p in (_tidy(x) for x in _SPLIT_RE.split(s)) if p]
-    if len(parts) == 1 and "-" in s and not re.search(r"\s", s):
-        parts = [p for p in s.split("-") if p]  # "Artist-Title"
     if len(parts) >= 2:
         left, right = parts[0], " ".join(parts[1:])
         uses_slash = bool(re.search(r"\s/\s|／", s))

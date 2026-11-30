@@ -9,7 +9,7 @@ from typing import Callable, Optional
 from . import sources
 from .filename import queries_for_file
 from .local import read_local
-from .matcher import find_best
+from .matcher import artist_evidence, find_best
 from .models import LocalInfo, Lyrics, Match, Query
 from .textutil import artist_similarity, norm
 from .writer import choose_lyrics_text, plan_changes, write
@@ -47,10 +47,15 @@ class Analysis:
         m = m or self.best
         if m is None:
             return False
-        mq = m.matched_query
-        return (bool(mq and mq.source in ("fingerprint", "manual") and mq.artist)
-                or bool(mq and mq.artist and artist_similarity(mq.artist, m.artist) >= 0.8)
-                or bool(norm(m.artist) and norm(m.artist) in norm(self.raw)))
+        for q in self.queries:
+            if not q.artist:
+                continue
+            # folder names ("お気に入り", "bench"...) are weak hints: demand a near-exact match
+            need = 0.9 if q.source == "folder" else 0.8
+            if artist_similarity(q.artist, m.artist) >= need:
+                return True
+        title_only = [q for q in self.queries if not q.artist] or [None]
+        return any(artist_evidence(m, q, self.raw)[0] for q in title_only)
 
 
 def identify(path: str, opts: Options, *, artist: Optional[str] = None,

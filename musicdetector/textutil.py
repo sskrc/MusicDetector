@@ -17,6 +17,8 @@ VARIANT_WORDS = [
     "tv size", "tv ver", "short ver", "demo", "piano", "orchestra", "ライブ",
     "カラオケ", "インスト", "弾き語り", "english ver", "self cover", "8bit", "オルゴール",
     "music box", "tribute", "カバー", "歌ってみた", "lullaby", "α波", "covered by", "cover ver",
+    "ピアノ", "bgm", "初音ミク ver", "ミクver", "nightcore", "sped up", "slowed", "lofi", "lo-fi",
+    "opening full", "8-bit",
 ]
 
 
@@ -54,8 +56,9 @@ def similarity(a: str | None, b: str | None) -> float:
     r = SequenceMatcher(None, a, b).ratio()
     short, long_ = (a, b) if len(a) <= len(b) else (b, a)
     if len(short) >= 2 and short in long_:
-        # containment: "夜に駆ける" vs "夜に駆ける (2020 ver)"
-        r = max(r, 0.75 + 0.25 * len(short) / len(long_))
+        # containment counts in proportion to how much of the longer text it covers
+        # ("Queen" inside "White Queen (As It Began)" must not look like a match)
+        r = max(r, 0.5 + 0.5 * len(short) / len(long_))
     return r
 
 
