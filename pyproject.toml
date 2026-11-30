@@ -3,6 +3,8 @@ name = "musicdetector"
 version = "0.1.0"
 description = "ファイル名やタグから曲を特定し、メタタグ・ジャケット・歌詞をネットから取得して埋め込むツール"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "mutagen>=1.47",
