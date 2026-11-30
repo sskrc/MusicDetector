@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Local settings / secrets (the AcoustID key lives in %APPDATA%\MusicDetector\config.json)
+.env
+config.json
+
+# Test media and generated files
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.opus
+*.wav
+*.lrc

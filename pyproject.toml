@@ -1,0 +1,21 @@
+[project]
+name = "musicdetector"
+version = "0.1.0"
+description = "ファイル名やタグから曲を特定し、メタタグ・ジャケット・歌詞をネットから取得して埋め込むツール"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mutagen>=1.47",
+    "pillow>=10",        # GUI: cover preview
+    "tkinterdnd2>=0.4",  # GUI: drag & drop
+]
+
+[project.scripts]
+musicdetector = "musicdetector.cli:main"
+
+[project.gui-scripts]
+musicdetector-gui = "musicdetector.gui:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
